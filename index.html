@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <!-- Design system font (change if it uses a different one) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind v4 compiled in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <?!= include('styles'); ?>
+</head>
+<body class="min-h-screen bg-surface font-sans text-ink antialiased">
+  <header class="border-b border-line bg-white">
+    <nav class="mx-auto flex max-w-6xl items-center gap-6 px-6 py-4">
+      <span class="font-semibold">GS PRMS SM</span>
+      <button class="nav-link" data-route="home">Home</button>
+      <button class="nav-link" data-route="clients">Clients</button>
+    </nav>
+  </header>
+
+  <main id="app" class="mx-auto max-w-6xl px-6 py-8"></main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <?!= include('js-api'); ?>
+  <?!= include('js-app'); ?>
+</body>
+</html>

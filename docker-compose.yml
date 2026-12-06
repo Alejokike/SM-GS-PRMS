@@ -1,0 +1,23 @@
+# Runs clasp inside a container, for machines without Node installed.
+#
+# One-time setup:
+#   1. Run `clasp login` on a machine with Node. It creates ~/.clasprc.json
+#      (on Windows: C:\Users\<you>\.clasprc.json).
+#   2. Copy that file to ./.clasp-auth/.clasprc.json in this project.
+#      The folder is in .gitignore: never commit it.
+#
+# Usage:
+#   docker compose run --rm clasp push
+#   docker compose run --rm clasp push --watch
+services:
+  clasp:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ./.clasp-auth/.clasprc.json:/root/.clasprc.json
+      - npm-cache:/root/.npm
+    entrypoint: ["npx", "--yes", "@google/clasp@3"]
+
+volumes:
+  npm-cache:

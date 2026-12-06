@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  LOCAL DEVELOPMENT ONLY. Do not copy this folder to Apps Script.
+
+  Local preview of the app: does what Apps Script does on the server
+  (resolves <?!= include('...'); ?> in ../index.html) and loads the
+  fake google.script.run from mock-backend.js.
+
+  Open with the VS Code "Live Server" extension (right click > Open with Live Server).
+  Opening the file directly (file://) does not work: browsers block fetch there.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GS PRMS SM (dev)</title>
+</head>
+<body>
+  <p id="dev-status" style="font-family: sans-serif; padding: 2rem;">Loading preview…</p>
+
+  <script>
+    (async () => {
+      const INCLUDE_RE = /<\?!=\s*include\(\s*['"]([^'"]+)['"]\s*\);?\s*\?>/g;
+
+      async function get(path) {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`${path} (${res.status})`);
+        return res.text();
+      }
+
+      try {
+        let html = await get('../index.html');
+
+        // Resolve include() the same way Code.js does on the server
+        const names = [...new Set([...html.matchAll(INCLUDE_RE)].map((m) => m[1]))];
+        const parts = Object.fromEntries(
+          await Promise.all(names.map(async (n) => [n, await get(`../${n}.html`)]))
+        );
+        html = html.replace(INCLUDE_RE, (_, n) => parts[n]);
+
+        // Inject the fake backend first, plus what doGet() adds (title, viewport)
+        const mock = await get('mock-backend.js');
+        const devHead =
+          '<title>GS PRMS SM (dev)</title>\n' +
+          '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+          '<script>\n' + mock + '\n<\/script>\n';
+        html = html.replace(/<head>/i, (head) => head + '\n' + devHead);
+
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {
+        document.getElementById('dev-status').textContent =
+          'Preview failed: ' + err.message +
+          '. Make sure this page is opened through Live Server, not as a local file.';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Dependencies
+node_modules/
+
+# clasp credentials: give access to your Google account. Never commit.
+.clasprc.json
+.clasp-auth/

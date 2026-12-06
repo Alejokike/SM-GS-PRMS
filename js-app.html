@@ -1,0 +1,140 @@
+<script>
+  // --- Utilities ------------------------------------------------------------
+
+  const $app = document.getElementById('app');
+
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[c]);
+  }
+
+  let toastTimer;
+  function toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+
+  // --- Router ---------------------------------------------------------------
+  // In-page navigation: Apps Script does not serve separate files by URL.
+  // To add a screen: write its view function and register it here.
+
+  const routes = {
+    home: HomeView,
+    clients: ClientsView,
+  };
+
+  function navigate(route) {
+    const view = routes[route] ? route : 'home';
+    document.querySelectorAll('[data-route]').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.route === view);
+    });
+    routes[view]($app);
+  }
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-route]');
+    if (!link) return;
+    e.preventDefault();
+    navigate(link.dataset.route);
+  });
+
+  // --- Views ----------------------------------------------------------------
+
+  function HomeView(root) {
+    root.innerHTML = `
+      <section class="card space-y-2">
+        <h1 class="text-2xl font-semibold">Welcome</h1>
+        <p class="text-muted">Google Apps Script pilot with Google Sheets as the database.</p>
+        <button class="btn btn-primary mt-4" data-route="clients">View clients</button>
+      </section>`;
+  }
+
+  function ClientsView(root) {
+    root.innerHTML = `
+      <section class="space-y-6">
+        <h1 class="text-2xl font-semibold">Clients</h1>
+
+        <form id="client-form" class="card grid gap-4 sm:grid-cols-3">
+          <input name="name" class="input" placeholder="Name" required>
+          <input name="email" type="email" class="input" placeholder="Email">
+          <input name="phone" class="input" placeholder="Phone">
+          <div class="flex justify-end sm:col-span-3">
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+
+        <div id="client-list" class="card text-sm text-muted">Loading…</div>
+      </section>`;
+
+    const form = root.querySelector('#client-form');
+    const list = root.querySelector('#client-list');
+
+    async function refresh() {
+      try {
+        const clients = await api.listClients();
+        list.innerHTML = clients.length ? renderTable(clients) : 'No clients yet.';
+      } catch (err) {
+        list.innerHTML = `<span class="text-danger">${esc(err.message)}</span>`;
+      }
+    }
+
+    function renderTable(clients) {
+      return `
+        <table class="w-full text-left text-ink">
+          <thead class="text-muted">
+            <tr><th class="pb-2">Name</th><th class="pb-2">Email</th><th class="pb-2">Phone</th><th></th></tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            ${clients.map((c) => `
+              <tr>
+                <td class="py-2">${esc(c.name)}</td>
+                <td class="py-2">${esc(c.email)}</td>
+                <td class="py-2">${esc(c.phone)}</td>
+                <td class="py-2 text-right">
+                  <button class="btn btn-danger" data-delete="${esc(c.id)}">Delete</button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        await api.createClient(Object.fromEntries(new FormData(form)));
+        form.reset();
+        toast('Client saved');
+        await refresh();
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    list.addEventListener('click', async (e) => {
+      const button = e.target.closest('[data-delete]');
+      if (!button || !confirm('Delete this client?')) return;
+      button.disabled = true;
+      try {
+        await api.deleteClient(button.dataset.delete);
+        toast('Client deleted');
+        await refresh();
+      } catch (err) {
+        toast(err.message);
+        button.disabled = false;
+      }
+    });
+
+    refresh();
+  }
+
+  // --- Start ----------------------------------------------------------------
+  navigate('home');
+</script>

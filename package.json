@@ -1,0 +1,13 @@
+{
+  "name": "gs-prms-sm",
+  "private": true,
+  "description": "Google Apps Script web app. Tooling only: nothing here is uploaded to Apps Script.",
+  "scripts": {
+    "push": "clasp push",
+    "watch": "clasp push --watch",
+    "pull": "clasp pull"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.0.0"
+  }
+}

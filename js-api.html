@@ -1,0 +1,23 @@
+<script>
+  /**
+   * Backend client.
+   * Wraps google.script.run (callbacks) in Promises so we can use async/await.
+   * Views only use `api.*` and never call google.script.run directly,
+   * so in the future only this file changes to fetch calls against the new API.
+   */
+  function callServer(fnName, ...args) {
+    return new Promise((resolve, reject) => {
+      const runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject);
+      runner[fnName](...args);
+    });
+  }
+
+  const api = {
+    listClients: () => callServer('apiListClients'),
+    createClient: (data) => callServer('apiCreateClient', data),
+    updateClient: (id, data) => callServer('apiUpdateClient', id, data),
+    deleteClient: (id) => callServer('apiDeleteClient', id),
+  };
+</script>

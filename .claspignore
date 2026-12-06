@@ -1,0 +1,22 @@
+# Files clasp must NOT upload to Apps Script.
+# Only the app itself goes up: *.js (server), *.html (client) and appsscript.json.
+
+# Local development only
+dev/**
+design/**
+
+# Tooling
+node_modules/**
+.git/**
+.clasp-auth/**
+package.json
+package-lock.json
+docker-compose.yml
+
+# Repo files
+LICENSE
+README.md
+.gitattributes
+.gitignore
+.claspignore
+.clasp.json
