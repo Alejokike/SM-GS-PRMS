@@ -47,9 +47,9 @@ Go to <https://script.google.com/home/usersettings> and turn on **Google Apps Sc
 ```bash
 git clone <repo-url>
 cd <repo-folder>
-npm install          # installs clasp locally
-npx clasp login      # opens the browser: sign in with your development account
-npm run push         # uploads the code to Apps Script
+pnpm install         # installs clasp locally
+pnpm exec clasp login  # opens the browser: sign in with your development account
+pnpm push            # uploads the code to Apps Script
 ```
 
 ### 4. Create the sheet tabs
@@ -70,14 +70,14 @@ npm run push         # uploads the code to Apps Script
 | Task | How |
 |---|---|
 | Work on the frontend locally | Open `dev/index.html` with the VS Code **Live Server** extension (right click → *Open with Live Server*). It uses the fake backend in `dev/mock-backend.js`. Run `mockReset()` in the browser console to restore the seed data. |
-| Push changes automatically on save | `npm run watch`, then reload the `/dev` URL |
-| Push once | `npm run push` |
+| Push changes automatically on save | `pnpm watch`, then reload the `/dev` URL |
+| Push once | `pnpm push` |
 | Share a stable version | Apps Script editor → **Deploy → New deployment → Web app**. The `/exec` URL stays pinned to that version. |
 
 ### Rules
 
 - **Edit locally only.** `clasp push` replaces the whole remote project, so any change made in the online editor is lost on the next push.
-- **Use `npm run pull` with care.** It overwrites local files with what is in Apps Script.
+- **Use `pnpm pull` with care.** It overwrites local files with what is in Apps Script.
 - **Every new `api*` function in `Api.js` needs a mock** in `dev/mock-backend.js`, or the local preview shows an error.
 - **Never pass `Date` objects through `google.script.run`.** Convert them to ISO strings (`Db.js` already does this).
 
@@ -85,7 +85,7 @@ npm run push         # uploads the code to Apps Script
 
 ## Using clasp with Docker (machine without Node)
 
-1. Do the `npx clasp login` step on a machine with Node. It creates `.clasprc.json` in your user folder (Windows: `C:\Users\<user>\.clasprc.json`).
+1. Do the `pnpm exec clasp login` step on a machine with Node. It creates `.clasprc.json` in your user folder (Windows: `C:\Users\<user>\.clasprc.json`).
 2. Copy that file to `.clasp-auth/.clasprc.json` in this project.
 3. Run:
 

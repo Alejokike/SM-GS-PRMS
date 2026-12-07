@@ -1,6 +1,7 @@
 {
   "name": "gs-prms-sm",
   "private": true,
+  "packageManager": "pnpm@11.1.3",
   "description": "Google Apps Script web app. Tooling only: nothing here is uploaded to Apps Script.",
   "scripts": {
     "push": "clasp push",

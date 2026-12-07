@@ -4,6 +4,7 @@
 # Local development only
 dev/**
 design/**
+docs/**
 
 # Tooling
 node_modules/**
